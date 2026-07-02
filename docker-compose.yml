@@ -1,0 +1,88 @@
+services:
+  # ── TCP Server ──
+  tcp-server:
+    build:
+      context: ./server/tcp
+      dockerfile: Dockerfile
+    container_name: tcp-server
+    ports:
+      - "9090:9090"
+    networks:
+      - chat-network
+    restart: unless-stopped
+
+  # ── TCP Client 1 ──
+  tcp-client1:
+    build:
+      context: ./client/tcp
+      dockerfile: Dockerfile
+    container_name: tcp-client1
+    environment:
+      - SERVER_ADDR=tcp-server:9090
+    depends_on:
+      - tcp-server
+    networks:
+      - chat-network
+    stdin_open: true # Agar bisa input via docker attach
+    tty: true # Alokasi pseudo-TTY
+
+  # ── TCP Client 2 ──
+  tcp-client2:
+    build:
+      context: ./client/tcp
+      dockerfile: Dockerfile
+    container_name: tcp-client2
+    environment:
+      - SERVER_ADDR=tcp-server:9090
+    depends_on:
+      - tcp-server
+    networks:
+      - chat-network
+    stdin_open: true
+    tty: true
+
+  # ── UDP Server ──
+  udp-server:
+    build:
+      context: ./server/udp
+      dockerfile: Dockerfile
+    container_name: udp-server
+    ports:
+      - "8080:8080/udp"
+    networks:
+      - chat-network
+    restart: unless-stopped
+
+  # ── UDP Client 1 ──
+  udp-client1:
+    build:
+      context: ./client/udp
+      dockerfile: Dockerfile
+    container_name: udp-client1
+    environment:
+      - SERVER_ADDR=udp-server:8080
+    depends_on:
+      - udp-server
+    networks:
+      - chat-network
+    stdin_open: true
+    tty: true
+
+  # ── UDP Client 2 ──
+  udp-client2:
+    build:
+      context: ./client/udp
+      dockerfile: Dockerfile
+    container_name: udp-client2
+    environment:
+      - SERVER_ADDR=udp-server:8080
+    depends_on:
+      - udp-server
+    networks:
+      - chat-network
+    stdin_open: true
+    tty: true
+
+networks:
+  chat-network:
+    driver: bridge
